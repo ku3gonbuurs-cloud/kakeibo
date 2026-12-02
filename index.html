@@ -18,9 +18,13 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Hiragino Sans"
 h2{font-size:15px;margin:18px 0 8px;color:var(--mu)}
 .card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}
 .bal{display:flex;justify-content:space-between;align-items:center}
-.bal{gap:8px;padding:8px 10px;flex-wrap:nowrap}
+.bal{gap:6px 8px;padding:8px 10px;flex-wrap:wrap}
+#opn{order:2}
 .bal b{font-size:20px;white-space:nowrap}
-#bd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#bd{order:3;flex:1 1 100%;min-width:0;white-space:normal;font-size:11px}
+#bd:empty{display:none}
+#bl{flex:0 0 auto}
+#bal{flex:1 1 auto;text-align:right}
 #opn{white-space:nowrap;padding:6px 10px}
 button,select,input{font:inherit;color:var(--tx)}
 button{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
@@ -109,19 +113,23 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 .bg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
 .bg2 button{width:100%;margin:0;padding:6px 4px;font-size:15px;white-space:nowrap;min-height:40px}
 .gs{font-weight:700;font-size:16px;margin:2px 0 6px}
-.nwi{width:92px;min-width:92px;text-align:right;padding:3px 6px;height:26px;line-height:1.2;font-size:16px;transform:scale(.875);transform-origin:right center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--tx)}
+.nwi{width:116px;min-width:116px;text-align:right;padding:3px 6px;height:26px;line-height:1.2;font-size:16px;transform:scale(.875);transform-origin:right center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--tx)}
 .nwi:focus{border-color:var(--ac);background:var(--bg);outline:0}
 .yt td.ni{padding:1px 2px}
 .nwp{color:var(--ac)}.nwn{color:var(--rd)}
 .yt .nwl{cursor:pointer}
 .nwadd{padding:0 8px;min-height:28px;margin-left:6px}
 .yt .sr2 th,.yt .sr2 td{background:var(--bg)}
-.nwt{table-layout:fixed;width:1414px;border-collapse:separate;border-spacing:0;border:2px solid var(--sc);margin:0 0 18px}
+.nwt{table-layout:fixed;width:1712px;border-collapse:separate;border-spacing:0;border:2px solid var(--sc);margin:0 0 18px}
 .nwt .ts th,.nwt .ts td{background:var(--sc);color:#fff;border-bottom:0}
 .nwt thead th{position:static}
 .nwt thead th:first-child{position:sticky;left:0}
 .yt td.nwp{color:var(--ac)}
 .yt td.nwn{color:var(--rd)}
+#nwop{position:fixed;left:0;right:0;bottom:0;z-index:61;display:none;gap:5px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--bd);box-shadow:0 -2px 8px rgba(0,0,0,.12)}
+#nwop button{flex:1;min-height:42px;font-size:18px;padding:0}
+#nwop button[data-ch="done"]{flex:1.4;font-size:14px}
+.nsm.sm b{font-size:13px}.nsm.sm .big b{font-size:19px}
 </style>
 </head>
 <body>
@@ -252,6 +260,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-an
 <div style="position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:rgba(0,0,0,.8);color:#fff"><button id="ivm" type="button" style="min-width:40px">−</button><span id="ivz" style="min-width:46px;text-align:center;font-size:14px"></span><button id="ivp" type="button" style="min-width:40px">＋</button><span style="flex:1;font-size:11px;line-height:1.3;opacity:.9">文字を長押し →「すべてを選択」→「コピー」。終わったら右の「閉じる」</span><button id="ivx" type="button" class="p">閉じる</button></div>
 <img id="ivi" alt="" style="display:block;width:150%;max-width:none;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default">
 </div>
+<div id="nwop"><button type="button" data-ch="+">＋</button><button type="button" data-ch="-">−</button><button type="button" data-ch="*">×</button><button type="button" data-ch="/">÷</button><button type="button" data-ch="(">(</button><button type="button" data-ch=")">)</button><button type="button" data-ch="=" class="p">＝</button><button type="button" data-ch="done">完了</button></div>
 <div id="undo" style="display:none"><span id="undoM"></span><button id="undoB" type="button">元に戻す</button></div>
 <script>
 const hasCl=()=>typeof claude!=="undefined"&&!!claude&&typeof claude.use==="function";
@@ -490,7 +499,7 @@ function render(){
   $("bal").textContent=yen(b);$("bal").style.color=mode==="rc"&&b<0?"var(--rd)":"";
   const L0=balLatest();$("bd").textContent=mode!=="rc"?"":(L0?L0.d.replace(/-/g,"/")+" 時点 "+yen(L0.v)+" から計算":(S.opening?"元の残高 "+yen(S.opening)+" から計算":"残高は未設定です"));
   $("bl").textContent=db?"この月の口座合計":"現金の残高";$("opn").style.display=mode==="rc"?"":"none";
-  if(!al&&!db){const td=new Date(),tk=ds(td.getFullYear(),td.getMonth(),td.getDate()),cf=n=>{const a=Math.abs(n);return a>=100000?(Math.round(a/1000)/10)+"万":a.toLocaleString()};
+  if(!al&&!db){const td=new Date(),tk=ds(td.getFullYear(),td.getMonth(),td.getDate()),cf=n=>{const a=Math.abs(n);return a>=1e8?(Math.round(a/1e7)/10)+"億":a>=1e6?Math.round(a/1e4)+"万":a>=1e5?(Math.round(a/1000)/10)+"万":a.toLocaleString()};
     let h="日月火水木金土".split("").map((x,i)=>`<div class="dw"${i===0?' style="color:var(--rd)"':""}>${x}</div>`).join("");
     for(let i=0;i<a0.getDay();i++)h+="<div></div>";
     for(let i=0;i<nd;i++){const dt=new Date(y,m,sd+i),k=ds(dt.getFullYear(),dt.getMonth(),dt.getDate()),es=E().filter(e=>e.date===k);
@@ -516,7 +525,7 @@ function render(){
   dkL=[];
   $("sum").innerHTML=sumHtml(by,sb,al?lb:null,tot,al?det:null);
   if(al&&hasSp&&!S.hideSp){sh("sph",true);sh("spsum",true);$("spsum").innerHTML=sumHtml(byS,sbS,null,tsp,det,"特別支出はありません","特別支出合計")}
-  if(al){const net=ti-tot;$("nsum").innerHTML=`<div class="nsm"><div><span class="l">収入</span><b>${yen(ti)}</b></div><span class="op">−</span><div><span class="l">支出</span><b>${yen(tot)}</b></div><span class="op">=</span><div class="big"><span class="l">収支</span><b style="color:${net<0?"var(--rd)":"var(--ac)"}">${sgn(net)}</b></div></div>${hasSp&&!S.hideSp?`<div class="mu" style="font-size:12px;margin-top:6px">別枠の特別支出 ${yen(tsp)} も引くと ${sgn(net-tsp)}</div>`:""}`}
+  if(al){const net=ti-tot;$("nsum").innerHTML=`<div class="nsm${(yen(ti).length+yen(tot).length+sgn(net).length)>28?" sm":""}"><div><span class="l">収入</span><b>${yen(ti)}</b></div><span class="op">−</span><div><span class="l">支出</span><b>${yen(tot)}</b></div><span class="op">=</span><div class="big"><span class="l">収支</span><b style="color:${net<0?"var(--rd)":"var(--ac)"}">${sgn(net)}</b></div></div>${hasSp&&!S.hideSp?`<div class="mu" style="font-size:12px;margin-top:6px">別枠の特別支出 ${yen(tsp)} も引くと ${sgn(net-tsp)}</div>`:""}`}
   $("isum").innerHTML=incHtml(iby,ti,tn,tot,false,isb,al?det:null);
   const gr=[],gm={};
   const meL=(mode==="rc"&&payF!=="all")?me.filter(e=>payF==="cash"?(e.pay==="cash"||e.type==="inc"):e.pay===payF):me;
@@ -861,7 +870,7 @@ $("imr").onclick=()=>{const D=parseBk();if(!D)return;
 
 /* ===== 純資産 ===== */
 const nwG={c:"預金・現金",i:"投資・積立"};
-const APP_VER="1.0.2",APP_DATE="2026-11-13";
+const APP_VER="1.0.4",APP_DATE="2026-12-02";
 $("ver").textContent=APP_VER+"("+APP_DATE+")";
 let nwY=0,nwEditId=null,nwDelArm=false;
 function nwD(){if(!S.nw)S.nw={acc:[],v:{}};if(!S.nw.v)S.nw.v={};if(!S.nw.acc)S.nw.acc=[];return S.nw}
@@ -892,7 +901,7 @@ function nwRefresh(){const{M,C}=nwCalc();$("nwt").querySelectorAll("[data-dc]").
 function nwBuild(){
   const D=nwD(),Y=nwY,dc=k=>`data-dc="${k}"`,m12=f=>Array.from({length:12},(_,i)=>f(i+1)).join("");
   if(!D.acc.length)return '<div class="mu" style="padding:14px 4px">まだ口座がありません。下の「＋ 口座を追加」から、口座を作って、月ごとの残高を入力します。</div><button class="p" data-add="c" type="button" style="margin:6px 0">＋ 口座を追加</button>';
-  const cg='<colgroup><col style="width:128px">'+'<col style="width:98px">'.repeat(12)+'<col style="width:110px"></colgroup>';
+  const cg='<colgroup><col style="width:128px">'+'<col style="width:122px">'.repeat(12)+'<col style="width:120px"></colgroup>';
   const hd='<tr><th>口座</th>'+Array.from({length:12},(_,i)=>`<th>${i+1}月</th>`).join("")+'<th>最新月−年初</th></tr>';
   const open=(col,title,add)=>`<table class="yt nwt" style="--sc:${col}">${cg}<thead><tr class="ts"><th>${title}${add?`<button type="button" class="nwadd" data-add="${add}">＋</button>`:""}</th><td colspan="13"></td></tr>${hd}</thead><tbody>`;
   let h="";
@@ -907,7 +916,7 @@ function nwBuild(){
   h+=open("#c4741f","総資産","")+`<tr class="tb"><th>総資産</th>${m12(i=>`<td ${dc("g:"+i)}></td>`)}<td ${dc("g:d")}></td></tr><tr class="sr"><th>前月比</th>${m12(i=>`<td ${dc("gm:"+i)}></td>`)}<td></td></tr><tr class="sr"><th>年初比(累計)</th>${m12(i=>`<td ${dc("gy:"+i)}></td>`)}<td></td></tr></tbody></table>`;
   return h}
 function nwDraw(){const box=$("nwt"),sl=box.scrollLeft,st=box.scrollTop;$("nwy").textContent=nwY+"年";
-  $("nwh").textContent="最新月−年初と年初比は、前の年("+(nwY-1)+"年)の12月の残高との差です。前の年に切り替えて、12月の欄に入力します。数字の欄を押して入力、口座名を押すと編集できます。";
+  $("nwh").textContent="最新月−年初と年初比は、前の年("+(nwY-1)+"年)の12月の残高との差です。前の年に切り替えて、12月の欄に入力します。数字の欄を押すと、キーボードの上に「＋ − × ÷」が出て、計算しながら入力できます(例 100000+25000)。口座名を押すと編集できます。";
   box.innerHTML=nwBuild();nwRefresh();box.scrollLeft=sl;box.scrollTop=st}
 function nwGoMonth(m,smooth){const box=$("nwt"),th=box.querySelector("table thead tr:nth-child(2) th:nth-child("+(m+1)+")");if(!th)return;box.scrollLeft=0;const d=th.getBoundingClientRect().right-box.getBoundingClientRect().right+1;box.scrollTo({left:Math.max(0,d),behavior:smooth?"smooth":"auto"})}
 function nwTarget(){let last=0;nwD().acc.forEach(a=>{const v=nwVals(a,nwY);for(let i=12;i>=1;i--)if(v[i]!==null){last=Math.max(last,i);break}});const now=new Date();return nwY===now.getFullYear()?Math.max(last,now.getMonth()+1):(last||1)}
@@ -916,16 +925,30 @@ $("nwmj").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}
 $("nwmj").onchange=()=>nwGoMonth(+$("nwmj").value,true);
 function nwOpen(){nwY=cur.getFullYear();$("nwm").textContent="";$("mn").classList.add("on");nwShow()}
 $("nwb").onclick=nwOpen;
-$("nwc").onclick=()=>$("mn").classList.remove("on");
+$("nwc").onclick=()=>{nwEl=null;nwPlace();$("mn").classList.remove("on")};
 $("nwpv").onclick=()=>{nwY--;nwShow()};$("nwnx").onclick=()=>{nwY++;nwShow()};
 $("nwt").onclick=e=>{const ad=e.target.closest("[data-add]");if(ad){nwEdit(null,ad.dataset.add);return}const ed=e.target.closest("[data-ed]");if(ed)nwEdit(ed.dataset.ed)};
-$("nwt").addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("nwi")){const q=e.target;setTimeout(()=>{try{q.select()}catch(x){}},0)}});
-$("nwt").addEventListener("change",e=>{const t=e.target;if(!t.classList||!t.classList.contains("nwi"))return;
-  const id=t.dataset.a,i=+t.dataset.i,key=i===0?nwKey(nwY-1,12):nwKey(nwY,i),D=nwD(),raw=String(t.value).normalize("NFKC").replace(/[,\s円¥]/g,"").replace(/^▲/,"").replace(/^▼/,"-");
-  D.v[id]=D.v[id]||{};
-  if(raw===""){delete D.v[id][key];t.value=""}
-  else{const n=Math.round(parseFloat(raw));if(isNaN(n)){const o=nwNum(D.v[id][key]);t.value=nwFmt(o);return}D.v[id][key]=n;t.value=n0(n)}
-  save();nwRefresh()});
+$("nwt").addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("nwi")){const q=e.target,v0=q.value;setTimeout(()=>{try{if(q.value===v0)q.select()}catch(x){}},0)}});
+function nwParse(s){const raw=String(s).normalize("NFKC").replace(/[円¥\s]/g,"").replace(/[×✕]/g,"*").replace(/÷/g,"/").replace(/[−ー‐–—]/g,"-").replace(/^▲/,"").replace(/^▼/,"-");
+  if(raw==="")return{empty:true};const v=calc(raw);return v===null?{bad:true}:{n:Math.round(v),calc:/[+\-*\/(]/.test(raw.replace(/^-/,"").replace(/,/g,""))?raw:""}}
+function nwStore(t){const id=t.dataset.a,i=+t.dataset.i,key=i===0?nwKey(nwY-1,12):nwKey(nwY,i),D=nwD(),r=nwParse(t.value);D.v[id]=D.v[id]||{};
+  if(r.empty){delete D.v[id][key];t.value="";$("nwm").textContent=""}
+  else if(r.bad){const o=nwNum(D.v[id][key]);t.value=nwFmt(o);$("nwm").textContent="計算式を読み取れませんでした(もとの数字に戻しました)";return false}
+  else{D.v[id][key]=r.n;t.value=n0(r.n);$("nwm").textContent=r.calc?r.calc.replace(/\*/g,"×").replace(/\//g,"÷")+" = "+n0(r.n):""}
+  save();nwRefresh();return true}
+$("nwt").addEventListener("change",e=>{const t=e.target;if(t.classList&&t.classList.contains("nwi"))nwStore(t)});
+/* 計算バー(キーボードの真上) */
+let nwEl=null;const nwOp=$("nwop"),nwVV=window.visualViewport;
+function nwPlace(){if(!nwEl){nwOp.style.display="none";return}nwOp.style.display="flex";if(nwVV){nwOp.style.bottom="auto";nwOp.style.top=Math.round(nwVV.offsetTop+nwVV.height-nwOp.offsetHeight)+"px"}else{nwOp.style.top="auto";nwOp.style.bottom="0"}}
+if(nwVV){nwVV.addEventListener("resize",nwPlace);nwVV.addEventListener("scroll",nwPlace)}
+$("nwt").addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("nwi")){nwEl=e.target;nwPlace()}});
+$("nwt").addEventListener("focusout",()=>{setTimeout(()=>{const a=document.activeElement;if(!(a&&a.classList&&a.classList.contains("nwi"))){nwEl=null;nwPlace()}},120)});
+function nwOpAct(e){const b=e.target.closest&&e.target.closest("button");if(!b)return;e.preventDefault();const el=nwEl;if(!el)return;const ch=b.dataset.ch;
+  if(ch==="done"){el.blur();return}
+  if(ch==="="){if(nwStore(el)){const n=el.value.length;try{el.setSelectionRange(n,n)}catch(x){}}return}
+  let s=el.selectionStart,en=el.selectionEnd;if(el.value!==""&&s===0&&en===el.value.length){s=en=el.value.length;el.setSelectionRange(s,en)}
+  el.setRangeText(ch,s,en,"end")}
+nwOp.addEventListener("touchstart",nwOpAct,{passive:false});nwOp.addEventListener("mousedown",nwOpAct);
 function nwEdit(id,g){nwEditId=id;nwDelArm=false;const a=id?nwD().acc.find(x=>x.id===id):null;
   $("nat").textContent=a?"口座を編集":"口座を追加";$("nan").value=a?a.n:"";$("nag").value=a?(a.g||"c"):(g||"c");$("nas").value=a?(a.s||""):"";
   $("nax").style.display=$("nau").style.display=$("nad").style.display=a?"":"none";$("nax").textContent="削除";$("mna").classList.add("on")}
